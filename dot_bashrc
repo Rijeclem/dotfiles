@@ -35,12 +35,22 @@ export PATH="$HOME/bin:$PATH"
 spell() {
     echo "$*" | aspell -a
 }
+
+# history find
 hf() {
     local cmd
     cmd=$(history | sort -nr | fzf --no-sort -e | sed 's/^[[:space:]]*[0-9]\+[[:space:]]*//') || return
     printf '%s' "$cmd" | wl-copy
     printf '%s\n' "$cmd"
 }
+
+# dungeondraft image import
+ddimg() {
+    local f=$(realpath "$1")
+    printf '%s' "$f" | wl-copy
+    ripdrag -x "$f"
+}
+
 alias yt="~/.cargo/bin/youtube-tui"
 alias im="swayimg"
 alias sr='~/bin/sr.sh'
@@ -79,6 +89,8 @@ eval "$(zoxide init bash)"
 export WL_COPY_NO_PRIMARY=true
 export PATH="$HOME/.npm-global/bin:$PATH"
 
-
 # Added by Antigravity CLI installer
 export PATH="/home/rad/.local/bin:$PATH"
+
+# opencode
+export PATH=/home/rad/.opencode/bin:$PATH

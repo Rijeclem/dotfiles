@@ -11,10 +11,6 @@ run  = "plugin smart-enter"
 desc = "Enter the child directory, or open the file"
 
 [[mgr.prepend_keymap]]
-on  = "y"
-run = [ "yank", 'plugin clipboard -- --action=copy' ]
-
-[[mgr.prepend_keymap]]
 on   = "P"
 run  = "paste --force"
 desc = "paste by force"
@@ -50,9 +46,9 @@ run  = "plugin toggle-pane max-current"
 desc = "Show or hide the preview pane"
 
 [[mgr.prepend_keymap]]
-on = ["c","i"]
-run = ["shell --orphan 'cat \"$@\" | wl-copy --type image/png'", "yank"]
-desc = "Yank img"
+on = ["c", "i"]
+run = ['shell --orphan -- wl-copy --type image/png < %s', "yank"]
+desc = "Yank image"
 
 [[mgr.prepend_keymap]]
 on   = "e"
@@ -168,12 +164,19 @@ on = ["b","b"]
 run = "sort --reverse=no"
 desc = "sort normal"
 
+# -- Sudo
+
+[[mgr.prepend_keymap]]
+on = "ö"
+run = 'shell --block -- if [ "$(id -u)" -eq 0 ]; then ya emit quit; else sudo env YAZI_CONFIG_HOME="$HOME/.config/yazi" yazi .; fi'
+desc = "Toggle sudo yazi"
+
 # -- Sudo plugin
 
 # sudo cp/mv
 [[mgr.prepend_keymap]]
 on = ["R", "n"]
-run = "plugin nvim"
+run = 'shell --block -- sudo -e "$0"'
 desc = "sudo nvim"
 
 # sudo cp/mv
@@ -257,5 +260,10 @@ desc = "new tab"
 # Open With
 [[mgr.prepend_keymap]]
 on = ["o"]
-run = "shell --orphan '~/bin/open-with.sh \"$0\"'"
+run = 'shell --orphan -- ~/bin/open-with.sh %s'
 desc = "Open with..."
+
+[[mgr.prepend_keymap]]
+on   = "<C-d>"
+run  = 'shell -- ripdrag -x -a "$@"'
+desc = "Drag selected files (ripdrag)"

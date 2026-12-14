@@ -16,15 +16,19 @@ hl.monitor({
 {{ else }}
 -- RAD - complex default layout
 hl.monitor({
-        output = "DP-1",
-        mode = "1920x1080@144.00Hz",
-        position = "0x0",
-        scale = "1",
-        })
+	output = "DP-3",
+	mode = "1920x1080@144.00Hz",
+	position = "0x0",
+	scale = "1",
+})
+hl.monitor({
+	output = "DP-1",
+	mode = "1920x1080@60.00Hz",
+	position = "0x-1080",
+	scale = "1",
+})
 {{ end }}
 
--- old hyprlang monitor 2
--- monitor=DP-2,1920x1080@60,0x0,1
 
 
 --##################
@@ -39,11 +43,12 @@ local menu = "wofi --show drun --style ~/.config/wofi/styles.css"
 --################
 
 hl.on("hyprland.start", function()
+	hl.exec_cmd("/usr/lib/hyprpolkitagent/hyprpolkitagent")
 	hl.exec_cmd("waybar")
 	hl.exec_cmd("xremap ~/.config/xremap/config.yml")
 	hl.exec_cmd("dunst")
-	hl.exec_cmd("discord")
 	hl.exec_cmd("megasync")
+	hl.exec_cmd("vesktop")
     {{ if eq .chezmoi.hostname "locke" }}
         hl.exec_cmd("nm-applet")
         hl.exec_cmd("hyprpaper")
@@ -72,76 +77,76 @@ hl.permission({ binary = "/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland",
 --## WORKSPACES ###
 --####################
 
--- DP-1: number workspaces
+-- DP-3: number workspaces
 hl.workspace_rule({
 	workspace = "1",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "2",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "3",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "4",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "5",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "6",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "7",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "8",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "9",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
 hl.workspace_rule({
 	workspace = "10",
-	monitor = "DP-1",
+	monitor = "DP-3",
 })
 
--- DP-2: function key workspaces
+-- DP-1: function key workspaces
 hl.workspace_rule({
 	workspace = "11",
-	monitor = "DP-2",
+	monitor = "DP-1",
 })
 
 hl.workspace_rule({
 	workspace = "12",
-	monitor = "DP-2",
+	monitor = "DP-1",
 })
 
 hl.workspace_rule({
 	workspace = "13",
-	monitor = "DP-2",
+	monitor = "DP-1",
 })
 
 hl.workspace_rule({
 	workspace = "14",
-	monitor = "DP-2",
+	monitor = "DP-1",
 })
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
@@ -166,7 +171,7 @@ hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("firefox --private-window"))
 hl.bind(mainMod .. " + ALT + S", hl.dsp.exec_cmd("brave --password-store=basic"))
 hl.bind(mainMod .. " + Y", hl.dsp.exec_cmd("kitty -e ~/.cargo/bin/youtube-tui"))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("kitty -e btop"))
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("kitty -e wiremix"))
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("kitty --class floating-terminal -e wiremix"))
 hl.bind(mainMod .. " + ALT + A", hl.dsp.exec_cmd("pavucontrol"))
 hl.bind(mainMod .. " + SHIFT + A", hl.dsp.exec_cmd("~/bin/audio_changer.py"))
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("~/bin/toggle_touchpad.sh"))
@@ -183,10 +188,10 @@ hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + C", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + SHIFT + X", hl.dsp.layout("togglesplit"))
 hl.bind(mainMod .. " + X", hl.dsp.layout("swapsplit"))
-hl.bind(mainMod .. " + ALT + X", hl.dsp.workspace.swap_monitors({ monitor1 = "DP-1", monitor2 = "DP-2" }))
+hl.bind(mainMod .. " + ALT + X", hl.dsp.workspace.swap_monitors({ monitor1 = "DP-3", monitor2 = "DP-1" }))
 hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd("wlogout -C /home/rad/.config/wlogout/styles.css"))
 hl.bind("SUPER + M", hl.dsp.exec_cmd("~/.config/hypr/toggle-mirror.sh"))
-hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "previous" }))
+hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "previous_per_monitor" }))
 hl.bind(mainMod .. " + F11", hl.dsp.exec_cmd("~/bin/radhelp.sh"))
 hl.bind(mainMod .. " + P", hl.dsp.window.pin({ toggle }))
 
@@ -243,13 +248,135 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize())
 --## BINDS - WINDOWS #
 --####################
 
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }))
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }))
+local function next_workspace_id(ws, delta)
+	local id = ws and not ws.special and ws.id
+	if not id then
+		return nil
+	end
+
+	local min_id, max_id
+	if id >= 1 and id <= 10 then
+		min_id, max_id = 1, 10
+	elseif id >= 11 and id <= 14 then
+		min_id, max_id = 11, 14
+	else
+		return nil
+	end
+
+	local target = id + delta
+	if target < min_id or target > max_id then
+		return nil
+	end
+	return target
+end
+
+local function move_or_workspace(move_dir, delta)
+	local before = hl.get_active_window()
+	if not before then
+		return
+	end
+
+	local target_ws = next_workspace_id(before.workspace, delta)
+
+	if before.fullscreen and before.fullscreen ~= 0 then
+		if target_ws then
+			hl.dispatch(hl.dsp.window.move({ workspace = target_ws }))
+		end
+		return
+	end
+
+	local bx = before.at and before.at.x
+	local by = before.at and before.at.y
+	local bw = before.size and before.size.x
+	local bh = before.size and before.size.y
+
+	hl.dispatch(hl.dsp.window.move({ direction = move_dir }))
+
+	if not target_ws or not bx or not bw then
+		return
+	end
+
+	local after = hl.get_active_window()
+	if not after or after.address ~= before.address or not after.at or not after.size then
+		return
+	end
+
+	local moved = math.abs(after.at.x - bx) >= 1
+		or math.abs(after.at.y - by) >= 1
+		or math.abs(after.size.x - bw) >= 1
+		or math.abs(after.size.y - bh) >= 1
+
+	if not moved then
+		hl.dispatch(hl.dsp.window.move({ workspace = target_ws }))
+	end
+end
+
+hl.bind(mainMod .. " + SHIFT + H", function()
+	move_or_workspace("l", -1)
+end)
+hl.bind(mainMod .. " + SHIFT + L", function()
+	move_or_workspace("r", 1)
+end)
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }))
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }))
 
-hl.bind(mainMod .. " + h", hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + l", hl.dsp.focus({ direction = "right" }))
+local function has_window_in_dir(win, ws, dir)
+	if not win.at or not win.size then
+		return false
+	end
+	local wins = hl.get_windows({
+		workspace = ws,
+		mapped = true,
+		floating = win.floating,
+	})
+	local bx, bw = win.at.x, win.size.x
+	local bcx = bx + bw * 0.5
+
+	for _, w in ipairs(wins) do
+		if w.address ~= win.address and not w.hidden and w.accepts_input and w.at and w.size then
+			local wcx = w.at.x + w.size.x * 0.5
+			if win.floating then
+				if (dir == "left" and wcx < bcx - 1) or (dir == "right" and wcx > bcx + 1) then
+					return true
+				end
+			else
+				if (dir == "left" and wcx < bx) or (dir == "right" and wcx > bx + bw) then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+
+local function focus_or_workspace(dir, ws_dir)
+	local before = hl.get_active_window()
+	local ws = (before and before.workspace) or hl.get_active_workspace()
+
+	if
+		not before
+		or not ws
+		or (before.fullscreen and before.fullscreen ~= 0)
+		or not has_window_in_dir(before, ws, dir)
+	then
+		hl.dispatch(hl.dsp.focus({ workspace = ws_dir }))
+		return
+	end
+
+	hl.dispatch(hl.dsp.focus({ direction = dir }))
+	local after = hl.get_active_window()
+	if not after or after.address == before.address then
+		hl.dispatch(hl.dsp.focus({ workspace = ws_dir }))
+	end
+end
+
+hl.bind(mainMod .. " + h", function()
+	focus_or_workspace("left", "m-1")
+end)
+hl.bind(mainMod .. " + l", function()
+	focus_or_workspace("right", "m+1")
+end)
+
 hl.bind(mainMod .. " + k", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + j", hl.dsp.focus({ direction = "down" }))
 

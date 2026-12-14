@@ -122,3 +122,34 @@ subprocess.run(
     ["wpctl", "set-default", str(selected_sink["sink_id"])],
     check=True
 )
+
+
+def move_active_streams_to_default():
+    default_sink = subprocess.run(
+        ["pactl", "get-default-sink"],
+        capture_output=True,
+        text=True,
+        check=True
+    ).stdout.strip()
+
+    if not default_sink:
+        return
+
+    inputs = subprocess.run(
+        ["pactl", "list", "short", "sink-inputs"],
+        capture_output=True,
+        text=True,
+        check=True
+    ).stdout.splitlines()
+
+    for line in inputs:
+        parts = line.split()
+        if not parts:
+            continue
+        subprocess.run(
+            ["pactl", "move-sink-input", parts[0], default_sink],
+            check=False
+        )
+
+
+move_active_streams_to_default()

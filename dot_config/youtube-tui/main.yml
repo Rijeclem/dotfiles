@@ -22,9 +22,9 @@ api_key: YOUR API KEY HERE
 shell: sh
 legacy_input_handling: false
 env:
-  youtube-downloader: yt-dlp
   download-path: ~/Downloads/%(title)s-%(id)s.%(ext)s
   terminal-emulator: kitty
+  youtube-downloader: yt-dlp
   video-player: mpv
-  save-path: ~/Downloads/Youtube/
   browser: xdg-open
+  save-path: ~/Downloads/Youtube/

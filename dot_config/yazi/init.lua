@@ -20,3 +20,10 @@ end
 require("zoxide"):setup({
 	update_db = true,
 })
+
+Header:children_add(function()
+	if ya.uid() ~= 0 then
+		return ""
+	end
+	return ui.Span(" [SUDO] "):fg("red"):bold()
+end, 500, Header.LEFT)

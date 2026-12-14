@@ -3,25 +3,25 @@ linemode = "none"
 
 [opener]
 edit = [
-    { run = 'nvim "$@"', block = true, for = "unix" }
+    { run = 'nvim %s', block = true, for = "unix" }
 ]
 editnew = [
-    { run = 'kitty -e nvim "$@"', block = false, for = "unix" }
+    { run = 'kitty -e nvim %s', orphan = true, desc = "new nvim", for = "unix" }
 ]
 editpdf = [
-    { run = 'okular "$@"', block = true, for = "unix" }
+    { run = 'setsid -f okular %s >/dev/null 2>&1', orphan = true, for = "unix" }
 ]
 image = [
-    { run = 'swayimg "$@"', block = false, for = "unix" }
+    { run = 'swayimg %s', block = false, for = "unix" }
 ]
 play = [
-    { run = 'vlc "$@"', desc = "VLC", orphan = true }
+    { run = 'vlc %s', desc = "VLC", orphan = true }
 ]
 extract = [
-	{ run = 'ouch d -y "$@"', desc = "Extract here with ouch", for = "unix" }
+	{ run = 'ouch d -y %s', desc = "Extract here with ouch", for = "unix" }
 ]
 aff = [
-    { run = 'env WINEPREFIX=/home/rad/.AffinityLinux DXVK_ASYNC=0 DXVK_CONFIG="d3d9.deferSurfaceCreation = True; d3d9.shaderModel = 1" /home/rad/.AffinityLinux/ElementalWarriorWine/bin/wine "/home/rad/.AffinityLinux/drive_c/Program Files/Affinity/Affinity/Affinity.exe" "$@"', block = true, desc = "Affinity Photo", for = "unix" }
+    { run = 'env WINEPREFIX=/home/rad/.AffinityLinux DXVK_ASYNC=0 DXVK_CONFIG="d3d9.deferSurfaceCreation = True; d3d9.shaderModel = 1" /home/rad/.AffinityLinux/ElementalWarriorWine/bin/wine "/home/rad/.AffinityLinux/drive_c/Program Files/Affinity/Affinity/Affinity.exe" %s', block = true, desc = "Affinity Photo", for = "unix" }
 ]
 binopen = [
     { run = '"$0"', block = false, orphan = true},
@@ -33,59 +33,57 @@ prepend_rules = [
     { mime = "application/x-pie-executable", use = "binopen" },
     { mime = "application/pie-executable", use = "binopen" },
     { mime = "application/x-sharedlib", use = "binopen" }, # some ELF libs behave like executables
-    { mime = "application/x-sh", use = ["edit","binopen"] },
-    { mime = "application/x-shellscript", use = ["edit","binopen"] },
-    { mime = "text/x-shellscript", use = ["edit","binopen"] },
-    { mime = "text/shellscript", use = ["edit","binopen"] },
-    { mime = "text/x-sh", use = ["edit","binopen"] },
-]
-RULES = [
-  
+    { mime = "application/x-sh", use = ["edit","editnew","binopen"] },
+    { mime = "application/x-shellscript", use = ["edit","editnew","binopen"] },
+    { mime = "text/x-shellscript", use = ["edit","editnew","binopen"] },
+    { mime = "text/shellscript", use = ["edit","editnew","binopen"] },
+    { mime = "text/x-sh", use = ["edit","editnew","binopen"] },
+
     # GENERIC TEXT
-    { MIME = "TEXT/*", use =["edit","editnew"] },
+    { mime = "text/*", use =["edit","editnew"] },
 
     # Generic Image
     { mime = "image/*", use = "image" },
 
     # COMMON CONFIG FORMATS
-    { NAME = "*.CONF", use =["edit","editnew"] },
-    { NAME = "*.CFG", use =["edit","editnew"] },
-    { NAME = "*.INI", use =["edit","editnew"] },
-    { NAME = "*.TOML", use =["edit","editnew"] },
-    { NAME = "*.YAML", use =["edit","editnew"] },
-    { NAME = "*.YML", use =["edit","editnew"] },
+    { url = "*.conf", use =["edit","editnew"] },
+    { url = "*.cfg", use =["edit","editnew"] },
+    { url = "*.ini", use =["edit","editnew"] },
+    { url = "*.toml", use =["edit","editnew"] },
+    { url = "*.yaml", use =["edit","editnew"] },
+    { url = "*.yml", use =["edit","editnew"] },
 
     # JSON & DATA
-    { NAME = "*.JSON", use =["edit","editnew"] },
-    { NAME = "*.CSV", use =["edit","editnew"] },
-    { NAME = "*.TSV", use =["edit","editnew"] },
-    { NAME = "*.XML", use =["edit","editnew"] },
-    { NAME = "*.MD", use =["edit","editnew"] },
-    { NAME = "*.TXT", use =["edit","editnew"] },
+    { url = "*.json", use =["edit","editnew"] },
+    { url = "*.csv", use =["edit","editnew"] },
+    { url = "*.tsv", use =["edit","editnew"] },
+    { url = "*.xml", use =["edit","editnew"] },
+    { url = "*.md", use =["edit","editnew"] },
+    { url = "*.txt", use =["edit","editnew"] },
 
     # SOURCE CODE / SCRIPTS
-    { NAME = "*.PY", use =["edit","editnew"] },
-    { NAME = "*.JS", use =["edit","editnew"] },
-    { NAME = "*.TS", use =["edit","editnew"] },
-    { NAME = "*.C", use =["edit","editnew"] },
-    { NAME = "*.CPP", use =["edit","editnew"] },
-    { NAME = "*.H", use =["edit","editnew"] },
-    { NAME = "*.LUA", use =["edit","editnew"] },
-    { NAME = "*.SH", use =["edit","editnew"] },
-    { NAME = "*.ZSH", use =["edit","editnew"] },
-    { NAME = "*.BASH", use =["edit","editnew"] },
-    { NAME = "*.RS", use =["edit","editnew"] },
-    { NAME = "*.GO", use =["edit","editnew"] },
-    { NAME = "*.JAVA", use =["edit","editnew"] },
-    { NAME = "*.PHP", use =["edit","editnew"] },
-    { NAME = "*.HTML", use =["edit","editnew"] },
-    { NAME = "*.CSS", use =["edit","editnew"] },
-    { NAME = "*.SCSS", use =["edit","editnew"] },
-    { NAME = "*.JSON5", use =["edit","editnew"] },
-    { NAME = "*.ENV", use =["edit","editnew"] },
+    { url = "*.py", use =["edit","editnew"] },
+    { url = "*.js", use =["edit","editnew"] },
+    { url = "*.ts", use =["edit","editnew"] },
+    { url = "*.c", use =["edit","editnew"] },
+    { url = "*.cpp", use =["edit","editnew"] },
+    { url = "*.h", use =["edit","editnew"] },
+    { url = "*.lua", use =["edit","editnew"] },
+    { url = "*.sh", use =["edit","editnew"] },
+    { url = "*.zsh", use =["edit","editnew"] },
+    { url = "*.bash", use =["edit","editnew"] },
+    { url = "*.rs", use =["edit","editnew"] },
+    { url = "*.go", use =["edit","editnew"] },
+    { url = "*.java", use =["edit","editnew"] },
+    { url = "*.php", use =["edit","editnew"] },
+    { url = "*.html", use =["edit","editnew"] },
+    { url = "*.css", use =["edit","editnew"] },
+    { url = "*.scss", use =["edit","editnew"] },
+    { url = "*.json5", use =["edit","editnew"] },
+    { url = "*.env", use =["edit","editnew"] },
 
     # PDF
-    { NAME = "*.pdf", use = "editpdf" },
+    { url = "*.pdf", use = "editpdf" },
     { mime = "application/pdf", use = "editpdf" },
 
     # VIDEO FILES → VLC
@@ -93,8 +91,8 @@ RULES = [
     { mime = "audio/*", use = [ "play"] },
     
     # Affinity
-    { NAME = "*.psd", use = "aff" },
-    { NAME = "*.af", use = "aff" },
+    { url = "*.psd", use = "aff" },
+    { url = "*.af", use = "aff" },
 ]
 
 [plugin]

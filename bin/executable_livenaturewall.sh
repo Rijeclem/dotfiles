@@ -5,7 +5,7 @@
 # --- CONFIG ---
 DIR="$HOME/STUFF/Wallpapers/LIVE/NATURE"
 MON1="DP-1"
-MON2="DP-2"
+MON2="DP-3"
 
 # --- KILL OLD INSTANCES ---
 pkill -x mpvpaper 2>/dev/null
@@ -13,8 +13,8 @@ pkill -x mpvpaper 2>/dev/null
 # --- GET RANDOM FILES ---
 mapfile -t FILES < <(find "$DIR" -type f -iname "*.mp4")
 if [ "${#FILES[@]}" -lt 2 ]; then
-  echo "Not enough videos in $DIR"
-  exit 1
+    echo "Not enough videos in $DIR"
+    exit 1
 fi
 
 # Shuffle and pick 2
