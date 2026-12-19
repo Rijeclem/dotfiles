@@ -41,6 +41,7 @@
             "title<nvim.*>": "",
             "class<imv>": "",
             "class<kitty>": "󰆍",
+            "class<floating-terminal>": "󰞷",
             "title<.*yazi.*>": "",
             "title<.*btop.*>": "󰍛",
             "title<.*htop.*>": "󰍛",

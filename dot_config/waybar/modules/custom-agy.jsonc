@@ -1,0 +1,11 @@
+{
+    "custom/agy-usage": {
+        "exec": "/home/rad/AI_SANDBOX/agy-usage/agy_usage.py --waybar",
+        "return-type": "json",
+        "interval": 300,
+        "signal": 9,
+        "format": "%{} 󰚩",
+        "tooltip": true,
+        "on-click-right": "setsid -f /home/rad/AI_SANDBOX/agy-usage/agy_usage.py --refresh-quota --signal"
+    }
+}

@@ -123,6 +123,13 @@ hl.window_rule({
 	float = true,
 	center = true,
 	size = { 800, 600 },
+})
+
+hl.window_rule({
+	match = {
+		class = "^floating-terminal$",
+		float = 1,
+	},
 	border_color = "rgb(FFFFFF) rgb(F5F5F5) rgb(7A7A7A) rgb(C8C8C8) 45deg",
 })
 

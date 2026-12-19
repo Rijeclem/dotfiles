@@ -24,6 +24,7 @@
         "~/.config/waybar/modules/hyprland-window.jsonc",
         "~/.config/waybar/modules/hyprland-submap.jsonc",
         "~/.config/waybar/modules/tray.jsonc",
+        "~/.config/waybar/modules/custom-agy.jsonc",
     {{ if eq .chezmoi.hostname "locke" }}
         "~/.config/waybar/modules/disk.jsonc",
     {{ else }}
@@ -53,6 +54,7 @@
     ],
     "modules-right": [
         "tray",
+        "custom/agy-usage",
     {{ if eq .chezmoi.hostname "locke" }}
         "disk",
     {{ else }}

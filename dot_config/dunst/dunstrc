@@ -426,4 +426,23 @@
     # Icon for notifications with critical urgency, uncomment to enable
     #icon = /path/to/icon
 
+[antigravity]
+    appname = "Antigravity"
+    background = "#1e1e2e"
+    foreground = "#f9e2af"
+    frame_color = "#1e1e2e"
+    timeout = 12
+    format = "<span foreground='#f9e2af'><b>✦ %s ✦</b></span>\n<span foreground='#fae3b0'>%b</span>"
+    new_icon = "none"
+
+[kitty_antigravity]
+    desktop_entry = "kitty"
+    summary = "*Antigravity*"
+    background = "#1e1e2e"
+    foreground = "#f9e2af"
+    frame_color = "#1e1e2e"
+    timeout = 12
+    format = "<span foreground='#f9e2af'><b>✦ %s ✦</b></span>\n<span foreground='#fae3b0'>%b</span>"
+    new_icon = "none"
+
 # vim: ft=cfg vim: ft=cfg

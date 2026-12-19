@@ -14,6 +14,9 @@ editpdf = [
 image = [
     { run = 'swayimg %s', block = false, for = "unix" }
 ]
+ddimg = [
+    { run = "f=$(realpath %s1); printf '%s' \"$f\" | wl-copy; ripdrag -x \"$f\"", orphan = true, desc = "ddimg (Dungeondraft import)", for = "unix" }
+]
 play = [
     { run = 'vlc %s', desc = "VLC", orphan = true }
 ]
@@ -43,7 +46,7 @@ prepend_rules = [
     { mime = "text/*", use =["edit","editnew"] },
 
     # Generic Image
-    { mime = "image/*", use = "image" },
+    { mime = "image/*", use = [ "image", "ddimg" ] },
 
     # COMMON CONFIG FORMATS
     { url = "*.conf", use =["edit","editnew"] },

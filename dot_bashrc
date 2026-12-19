@@ -55,6 +55,7 @@ alias yt="~/.cargo/bin/youtube-tui"
 alias im="swayimg"
 alias sr='~/bin/sr.sh'
 alias SR='~/bin/sr.sh'
+alias ai='cd ~/AI_SANDBOX && agy --dangerously-skip-permissions'
 
 HISTSIZE=9000
 HISTFILESIZE=$HISTSIZE

@@ -377,3 +377,94 @@ window#waybar.swallowing #window {
 #battery.charging {
   color: @green;
 }
+
+/*****----- antigravity usage -----*****/
+#custom-agy-usage {
+    color: @secondary;
+    padding: 0px 8px 0px 5px;
+}
+#custom-agy-usage.empty { color: @red_value; }
+
+
+/*****----- uniform hover glow (all modules, same as clock/date) -----*****/
+/* "window#waybar #id" beats per-module colour/state rules (#cpu.warning, #tray>.passive, ...) */
+window#waybar #custom-appmenu:hover,
+window#waybar #custom-power:hover,
+window#waybar #custom-lock:hover,
+window#waybar #custom-quit:hover,
+window#waybar #custom-suspend:hover,
+window#waybar #backlight:hover,
+window#waybar #mpris:hover,
+window#waybar #submap:hover,
+window#waybar #tray:hover,
+window#waybar #custom-agy-usage:hover,
+window#waybar #custom-disk-usage:hover,
+window#waybar #disk:hover,
+window#waybar #gamemode:hover,
+window#waybar #cpu:hover,
+window#waybar #memory:hover,
+window#waybar #pulseaudio:hover,
+window#waybar #network:hover,
+window#waybar #idle_inhibitor:hover,
+window#waybar #custom-weather:hover,
+window#waybar #clock:hover,
+window#waybar #battery:hover,
+window#waybar #privacy:hover,
+window#waybar:not(.empty) #window:hover {
+    background-color: @tertiary;
+    color: @on_tertiary;
+    border-radius: 5px;
+    transition: all 0.2s ease-in-out;
+}
+
+window#waybar #custom-appmenu:hover label,
+window#waybar #custom-power:hover label,
+window#waybar #custom-lock:hover label,
+window#waybar #custom-quit:hover label,
+window#waybar #custom-suspend:hover label,
+window#waybar #backlight:hover label,
+window#waybar #mpris:hover label,
+window#waybar #submap:hover label,
+window#waybar #tray:hover label,
+window#waybar #custom-agy-usage:hover label,
+window#waybar #custom-disk-usage:hover label,
+window#waybar #disk:hover label,
+window#waybar #gamemode:hover label,
+window#waybar #cpu:hover label,
+window#waybar #memory:hover label,
+window#waybar #pulseaudio:hover label,
+window#waybar #network:hover label,
+window#waybar #idle_inhibitor:hover label,
+window#waybar #custom-weather:hover label,
+window#waybar #clock:hover label,
+window#waybar #battery:hover label,
+window#waybar #privacy:hover label,
+window#waybar:not(.empty) #window:hover label {
+    color: @on_tertiary;
+}
+
+
+/* Waybar 0.16 regression: :hover lands on the wrapper box of custom modules,
+   so match "hovered parent > module" as well. */
+*:hover > #custom-appmenu,
+*:hover > #custom-power,
+*:hover > #custom-lock,
+*:hover > #custom-quit,
+*:hover > #custom-suspend,
+*:hover > #custom-agy-usage,
+*:hover > #custom-disk-usage,
+*:hover > #custom-weather {
+    background-color: @tertiary;
+    color: @on_tertiary;
+    border-radius: 5px;
+}
+*:hover > #custom-appmenu label,
+*:hover > #custom-power label,
+*:hover > #custom-lock label,
+*:hover > #custom-quit label,
+*:hover > #custom-suspend label,
+*:hover > #custom-agy-usage label,
+*:hover > #custom-disk-usage label,
+*:hover > #custom-weather label {
+    color: @on_tertiary;
+}

@@ -163,6 +163,7 @@ hl.bind(
 		"ls ~/bin | wofi --dmenu --style ~/.config/wofi/styles.css --prompt \"Scripts\" | xargs -r -I {} sh -c '~/bin/{}'"
 	)
 )
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("kitty --class floating-terminal bash -ic 'ai --model gemini-4-hydrogen-low --effort low'")) -- quick agy: always new convo, cheapest model
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("kitty -e yazi"))
 hl.bind(mainMod .. " + ALT + E", hl.dsp.exec_cmd("thunar"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("kitty -e nvim"))
