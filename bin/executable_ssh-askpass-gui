@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec zenity --password --title="SSH Authentication" --text="${1:-Enter SSH passphrase:}"
