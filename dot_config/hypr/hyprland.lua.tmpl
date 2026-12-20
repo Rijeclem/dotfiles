@@ -51,9 +51,9 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("vesktop")
     {{ if eq .chezmoi.hostname "locke" }}
         hl.exec_cmd("nm-applet")
-        hl.exec_cmd("hyprpaper")
+        hl.exec_cmd("~/bin/hypr-display.py startup")
     {{ else }}
-        hl.exec_cmd("~/bin/livenaturewall.sh")
+        hl.exec_cmd("~/bin/hypr-display.py startup --live")
     {{ end }}
 end)
 
@@ -163,7 +163,7 @@ hl.bind(
 		"ls ~/bin | wofi --dmenu --style ~/.config/wofi/styles.css --prompt \"Scripts\" | xargs -r -I {} sh -c '~/bin/{}'"
 	)
 )
-hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("kitty --class floating-terminal bash -ic 'ai --model gemini-4-hydrogen-low --effort low'")) -- quick agy: always new convo, cheapest model
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("kitty --class floating-terminal bash -ic 'ai --model gemini-helium-low --effort low'")) -- quick agy: always new convo, cheapest model
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("kitty -e yazi"))
 hl.bind(mainMod .. " + ALT + E", hl.dsp.exec_cmd("thunar"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("kitty -e nvim"))
@@ -426,6 +426,43 @@ hl.bind(mainMod .. " + CTRL + F2", hl.dsp.window.move({ workspace = 12, follow =
 hl.bind(mainMod .. " + CTRL + F3", hl.dsp.window.move({ workspace = 13, follow = false }))
 hl.bind(mainMod .. " + CTRL + F4", hl.dsp.window.move({ workspace = 14, follow = false }))
 
+local function move_workspace_to(target_id)
+	local cur = hl.get_active_workspace()
+	if not cur or cur.id == target_id or cur.id <= 0 then
+		return
+	end
+	local cur_id = cur.id
+	local target = hl.get_workspace(target_id)
+	if target ~= nil then
+		-- Target ID is occupied: swap IDs cleanly via an unused temporary ID
+		local tmp_id = 100
+		while hl.get_workspace(tmp_id) ~= nil do
+			tmp_id = tmp_id + 1
+		end
+		hl.dispatch(hl.dsp.workspace.change_id({ workspace = target_id, id = tmp_id }))
+		hl.dispatch(hl.dsp.workspace.change_id({ workspace = cur_id, id = target_id }))
+		hl.dispatch(hl.dsp.workspace.change_id({ workspace = tmp_id, id = cur_id }))
+	else
+		hl.dispatch(hl.dsp.workspace.change_id({ workspace = cur_id, id = target_id }))
+	end
+	hl.dispatch(hl.dsp.focus({ workspace = target_id }))
+end
+
+hl.bind(mainMod .. " + CTRL + SHIFT + 1", function() move_workspace_to(1) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 2", function() move_workspace_to(2) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 3", function() move_workspace_to(3) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 4", function() move_workspace_to(4) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 5", function() move_workspace_to(5) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 6", function() move_workspace_to(6) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 7", function() move_workspace_to(7) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 8", function() move_workspace_to(8) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 9", function() move_workspace_to(9) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + 0", function() move_workspace_to(10) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + F1", function() move_workspace_to(11) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + F2", function() move_workspace_to(12) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + F3", function() move_workspace_to(13) end)
+hl.bind(mainMod .. " + CTRL + SHIFT + F4", function() move_workspace_to(14) end)
+
 --####################
 --## BINDS - RESIZE ##
 --####################
@@ -539,7 +576,8 @@ hl.config({
 	},
 	misc = {
 		force_default_wallpaper = 0, -- Set to 0 or 1 to disable the anime mascot wallpapers
-		disable_hyprland_logo = 0, -- If true disables the random hyprland logo / anime girl background. :(
+		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
+		disable_splash_rendering = true,
 	},
 	--############
 	--## INPUT ###
