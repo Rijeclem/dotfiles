@@ -525,7 +525,12 @@ def wait_for_monitors(expected: list[str], timeout: float = 6.0) -> list[str]:
     return get_active_monitor_names()
 
 
-def restore_workspaces(snap: dict[str, Any], active_monitors: list[str]) -> None:
+def restore_workspaces(
+    snap: dict[str, Any],
+    active_monitors: list[str],
+    primary: str,
+    cur_primary_ws: int | None,
+) -> None:
     active_set = set(active_monitors)
     target_map: dict[int, str] = {}
     for ws_str, mon in snap.get("workspaces", {}).items():
@@ -559,19 +564,47 @@ def restore_workspaces(snap: dict[str, Any], active_monitors: list[str]) -> None
         final = {w["id"]: w["monitor"] for w in get_workspaces() if w.get("id", 0) > 0}
         log(f"Workspace state after max retries: {final}")
 
-    active_ws = snap.get("active_workspaces", {})
-    focused_mon = snap.get("focused_monitor", active_monitors[0])
-    order = [m for m in active_monitors if m != focused_mon]
-    if focused_mon in active_set:
-        order.append(focused_mon)
+    # Keep the user's current workspace on primary unless it belongs on another monitor.
+    saved_active = snap.get("active_workspaces", {})
+    cur_ws_owner = target_map.get(cur_primary_ws) if cur_primary_ws else None
+    cur_ws_displaced = (
+        cur_primary_ws is not None
+        and cur_ws_owner is not None
+        and cur_ws_owner != primary
+    )
+
+    desired_active: dict[str, int] = {}
+    for mon in active_monitors:
+        if mon == primary:
+            if cur_primary_ws and not cur_ws_displaced:
+                desired_active[mon] = cur_primary_ws
+            elif isinstance(saved_active.get(mon), int) and saved_active[mon] > 0:
+                desired_active[mon] = saved_active[mon]
+        else:
+            if cur_ws_displaced and cur_ws_owner == mon and cur_primary_ws:
+                desired_active[mon] = cur_primary_ws
+            elif isinstance(saved_active.get(mon), int) and saved_active[mon] > 0:
+                desired_active[mon] = saved_active[mon]
+
+    # End focus on whichever monitor now holds cur_primary_ws (or primary if none).
+    final_focus_mon = cur_ws_owner if cur_ws_displaced and cur_ws_owner in active_set else primary
+    order = [m for m in active_monitors if m != final_focus_mon]
+    if final_focus_mon in active_set:
+        order.append(final_focus_mon)
 
     focus_cmds: list[str] = []
     for mon in order:
-        ws_id = active_ws.get(mon)
-        if isinstance(ws_id, int) and ws_id > 0:
+        ws_id = desired_active.get(mon)
+        if not isinstance(ws_id, int) or ws_id <= 0:
+            continue
+        if ws_id == cur_primary_ws:
+            # Focus unconditionally so an empty current workspace isn't lost
+            focus_cmds.append(f"hl.dispatch(hl.dsp.focus({{ workspace = {ws_id} }}))")
+        else:
             focus_cmds.append(
                 f"if hl.get_workspace({ws_id}) then hl.dispatch(hl.dsp.focus({{ workspace = {ws_id} }})) end"
             )
+    log(f"Focus plan: cur_primary_ws={cur_primary_ws}, displaced={cur_ws_displaced}, desired={desired_active}, final={final_focus_mon}")
     if focus_cmds:
         hypr_eval("\n".join(focus_cmds))
 
@@ -613,6 +646,18 @@ def cmd_unmirror() -> int:
     log("Restoring NORMAL extended mode")
     snap = load_snapshot()
 
+    # Capture what workspace the user is currently sitting on BEFORE unmirroring
+    pre_monitors = get_active_monitors()
+    primary = snap.get("primary") or (pre_monitors[0]["name"] if pre_monitors else "")
+    cur_primary_ws: int | None = None
+    for m in pre_monitors:
+        if m.get("name") == primary or m.get("focused"):
+            ws_id = m.get("activeWorkspace", {}).get("id", 0)
+            if isinstance(ws_id, int) and ws_id > 0:
+                cur_primary_ws = ws_id
+                if m.get("name") == primary:
+                    break
+
     enabled_all = [m for m in get_monitors(include_all=True) if not m.get("disabled", False)]
     enabled_names = [m["name"] for m in enabled_all]
     saved_cfgs = snap.get("monitors", {})
@@ -648,7 +693,9 @@ def cmd_unmirror() -> int:
     time.sleep(0.2)
 
     # 1. Restore workspaces + focus with verification retries
-    restore_workspaces(snap, active_monitors)
+    if primary not in active_monitors:
+        primary = active_monitors[0]
+    restore_workspaces(snap, active_monitors, primary, cur_primary_ws)
 
     # 2. Restore static planet wallpapers via awww (strictly before mpvpaper)
     static_pref = snap.get("static_images", {})
