@@ -1,2 +1,8 @@
 #!/usr/bin/env bash
-exec zenity --password --title="SSH Authentication" --text="${1:-Enter SSH passphrase:}"
+PROMPT="${1:-Enter SSH passphrase:}"
+if [[ -n "${SSH_ASKPASS_ACTION:-}" ]]; then
+    TEXT="Action: ${SSH_ASKPASS_ACTION}"$'\n\n'"${PROMPT}"
+else
+    TEXT="${PROMPT}"
+fi
+exec zenity --password --title="SSH Authentication" --text="$TEXT"
