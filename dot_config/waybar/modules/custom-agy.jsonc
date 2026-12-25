@@ -1,11 +1,11 @@
 {
     "custom/agy-usage": {
-        "exec": "$HOME/bin/agy_usage.py --waybar",
+        "exec": "$HOME/.config/waybar/modules/agy_usage.py --waybar",
         "return-type": "json",
         "interval": 300,
         "signal": 9,
         "format": "%{} 󰚩",
         "tooltip": true,
-        "on-click-right": "setsid -f $HOME/bin/agy_usage.py --refresh-quota --signal"
+        "on-click-right": "setsid -f $HOME/.config/waybar/modules/agy_usage.py --refresh-quota --signal"
     }
 }

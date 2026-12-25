@@ -1,0 +1,6 @@
+{
+  "_comment": "Optional. Copy to prices.json and fill in USD per 1M tokens. Keys: exact model label, model id, or prefix ending in '*'. Values below are placeholders, not real prices.",
+  "Claude Opus*":   {"input": 0, "cache_read": 0, "output": 0},
+  "Claude Sonnet*": {"input": 0, "cache_read": 0, "output": 0},
+  "Gemini*":        {"input": 0, "cache_read": 0, "output": 0}
+}
