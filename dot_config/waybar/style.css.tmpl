@@ -3,7 +3,7 @@
 @import "tokyocolors.css";
 
 * {
-    font-family: "Jura";
+    font-family: "Jura", "JetBrainsMono Nerd Font", "FontAwesome";
     {{ if eq .chezmoi.hostname "locke" }}
     font-size: 11px;
     {{ else }}
@@ -384,6 +384,31 @@ window#waybar.swallowing #window {
     padding: 0px 8px 0px 5px;
 }
 #custom-agy-usage.empty { color: @red_value; }
+
+/*****----- auth / sudo alert banner -----*****/
+#custom-auth-alert.hidden {
+    background-color: transparent;
+    color: transparent;
+    border: none;
+    padding: 0px;
+    margin: 0px;
+    min-width: 0px;
+    min-height: 0px;
+    box-shadow: none;
+}
+
+window#waybar #custom-auth-alert.active,
+window#waybar #custom-auth-alert.active:hover,
+*:hover > #custom-auth-alert.active {
+    background-color: #2f2418;
+    color: #e0af68;
+    border: 2px solid #e0af68;
+    border-radius: 5px;
+    padding: 0px 10px;
+    margin: 1px 4px;
+    font-size: 14px;
+    font-weight: bold;
+}
 
 
 /*****----- uniform hover glow (all modules, same as clock/date) -----*****/

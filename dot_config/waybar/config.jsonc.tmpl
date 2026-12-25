@@ -23,6 +23,7 @@
         "~/.config/waybar/modules/mpris.jsonc",
         "~/.config/waybar/modules/hyprland-window.jsonc",
         "~/.config/waybar/modules/hyprland-submap.jsonc",
+        "~/.config/waybar/modules/custom-auth.jsonc",
         "~/.config/waybar/modules/tray.jsonc",
         "~/.config/waybar/modules/custom-agy.jsonc",
     {{ if eq .chezmoi.hostname "locke" }}
@@ -49,6 +50,7 @@
         "mpris"
     ],
     "modules-center": [
+        "custom/auth-alert",
         "hyprland/window",
         "hyprland/submap"
     ],

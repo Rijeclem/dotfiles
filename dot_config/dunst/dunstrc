@@ -445,4 +445,40 @@
     format = "<span foreground='#f9e2af'><b>✦ %s ✦</b></span>\n<span foreground='#fae3b0'>%b</span>"
     new_icon = "none"
 
+[auth_required]
+    appname = "Auth Required"
+    background = "#1e1e2e"
+    foreground = "#e0af68"
+    frame_color = "#1e1e2e"
+    timeout = 12
+    urgency = critical
+    fullscreen = show
+    set_stack_tag = "auth-required"
+    format = "<span foreground='#e0af68'><b>󰌾 %s</b></span>\n<span foreground='#c0caf5'>%b</span>"
+    new_icon = "dialog-password"
+
+[auth_summary]
+    summary = "*AUTH REQUIRED*"
+    background = "#1e1e2e"
+    foreground = "#e0af68"
+    frame_color = "#1e1e2e"
+    timeout = 12
+    urgency = critical
+    fullscreen = show
+    set_stack_tag = "auth-required"
+    format = "<span foreground='#e0af68'><b>󰌾 %s</b></span>\n<span foreground='#c0caf5'>%b</span>"
+    new_icon = "dialog-password"
+
+[auth_polkit]
+    summary = "*Auth Required*"
+    background = "#1e1e2e"
+    foreground = "#e0af68"
+    frame_color = "#1e1e2e"
+    timeout = 12
+    urgency = critical
+    fullscreen = show
+    set_stack_tag = "auth-required"
+    format = "<span foreground='#e0af68'><b>󰌾 %s</b></span>\n<span foreground='#c0caf5'>%b</span>"
+    new_icon = "dialog-password"
+
 # vim: ft=cfg vim: ft=cfg

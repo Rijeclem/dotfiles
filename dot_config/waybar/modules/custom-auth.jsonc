@@ -1,0 +1,11 @@
+{
+    "custom/auth-alert": {
+        "exec": "/home/rad/.config/waybar/modules/auth-alert.sh",
+        "return-type": "json",
+        "interval": 1,
+        "signal": 10,
+        "format": "{}",
+        "tooltip": true,
+        "on-click": "rm -f ~/.cache/auth-pending && pkill -RTMIN+10 waybar"
+    }
+}

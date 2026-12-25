@@ -69,6 +69,14 @@ hl.window_rule({
 	opaque = true,
 })
 
+-- NEOCHAT SMOOTH OPACITY (avoid Qt6/KWin Blur flicker)
+hl.window_rule({
+	match = {
+		class = "^(org\\.kde\\.neochat|neochat)$",
+	},
+	opacity = "0.88 override 0.66 override 1.0 override",
+})
+
 -- Tag Windows and Decorations
 -- windowrule = bordercolor rgb(F7768E) rgb(FF9E64) rgb(3B1F2B) rgb(EF4444) 45deg, tag:main
 -- windowrule = bordercolor rgb(7AA2F7) rgb(89DDFF) rgb(1E2A3A) rgb(38BDF8) 45deg, tag:secondary
@@ -93,6 +101,32 @@ hl.window_rule({
 	border_size = 1,
 	persistent_size = 1,
 })
+
+-- High-visibility authentication prompts (polkit / sudo / SSH askpass)
+-- Placed after pin=1 so border_size=6 overrides pin's border_size=1.
+local auth_rule_props = {
+	float = true,
+	center = true,
+	pin = true,
+	stay_focused = true,
+	opaque = true,
+	no_dim = true,
+	border_size = 3,
+	border_color = "rgb(FF9E64) rgb(E0AF68) rgb(F7768E) rgb(FF9E64) 45deg",
+	rounding = 12,
+}
+
+local function add_auth_rule(match_tbl)
+	local rule = { match = match_tbl }
+	for k, v in pairs(auth_rule_props) do
+		rule[k] = v
+	end
+	hl.window_rule(rule)
+end
+
+add_auth_rule({ class = "^(hyprpolkitagent)$" })
+add_auth_rule({ title = "^(Authentication Required)$" })
+add_auth_rule({ title = "^(SSH Authentication)$" })
 
 hl.window_rule({
 	match = {
@@ -133,6 +167,174 @@ hl.window_rule({
 	border_color = "rgb(FFFFFF) rgb(F5F5F5) rgb(7A7A7A) rgb(C8C8C8) 45deg",
 })
 
+local function add_popup_rule(match_tbl, extra)
+	local rule = {
+		match = match_tbl,
+		decorate = false,
+		border_size = 0,
+		rounding = 0,
+		no_blur = true,
+		no_shadow = true,
+		no_dim = true,
+		no_glow = true,
+		no_anim = true,
+		opaque = true,
+	}
+	if extra then
+		for k, v in pairs(extra) do
+			rule[k] = v
+		end
+	end
+	hl.window_rule(rule)
+end
+
+-- Remove Hyprland styling from small/titleless floating popup menus (e.g. MapTool/Java, PhotoCraft)
+add_popup_rule({
+	float = true,
+	title = "^$",
+})
+
+add_popup_rule({
+	tag = "popup",
+})
+
+-- Steam notification toasts: unstyled, top-right matching dunstrc offset (25, 25)
+add_popup_rule({
+	class = "^([Ss]team)$",
+	title = "^notificationtoasts_.*",
+}, {
+	float = true,
+	move = "monitor_w-window_w-25 25",
+	no_initial_focus = true,
+})
+
+local popup_excluded_classes = {
+	["org.gnome.Calculator"] = true,
+	["floating-terminal"] = true,
+	["wofi"] = true,
+	["MEGAsync"] = true,
+	["hyprpolkitagent"] = true,
+}
+
+local auth_state_file = (os.getenv("HOME") or "/home/rad") .. "/.cache/auth-pending"
+local auth_banner_label = nil
+
+local function auth_window_label(win)
+	if not win then
+		return nil
+	end
+	local cls = win.class or ""
+	local init_cls = win.initial_class or ""
+	local title = win.title or ""
+	local init_title = win.initial_title or ""
+	if cls == "hyprpolkitagent" or init_cls == "hyprpolkitagent" or title == "Authentication Required" or init_title == "Authentication Required" then
+		return "POLKIT"
+	end
+	if title == "SSH Authentication" or init_title == "SSH Authentication" then
+		return "SSH KEY"
+	end
+	return nil
+end
+
+local function is_auth_window(win)
+	return auth_window_label(win) ~= nil
+end
+
+local function sync_auth_state(closing_win)
+	local closing_addr = closing_win and closing_win.address or nil
+	local found_label = nil
+	for _, win in ipairs(hl.get_windows({ mapped = true })) do
+		if not closing_addr or win.address ~= closing_addr then
+			local lbl = auth_window_label(win)
+			if lbl then
+				found_label = lbl
+				break
+			end
+		end
+	end
+	if found_label == auth_banner_label then
+		return
+	end
+	auth_banner_label = found_label
+	if found_label then
+		pcall(function()
+			local f = io.open(auth_state_file, "w")
+			if f then
+				f:write(found_label .. "\n")
+				f:close()
+			end
+		end)
+	else
+		pcall(os.remove, auth_state_file)
+	end
+	hl.exec_cmd("pkill -RTMIN+10 waybar")
+end
+
+local function is_small_popup(win)
+	if not win or not win.floating then
+		return false
+	end
+	if is_auth_window(win) then
+		return false
+	end
+	if win.fullscreen and win.fullscreen ~= 0 then
+		return false
+	end
+	if win.pinned then
+		return false
+	end
+	local cls = win.class or ""
+	local init_cls = win.initial_class or ""
+	local title = win.title or ""
+	local init_title = win.initial_title or ""
+	if
+		popup_excluded_classes[cls]
+		or popup_excluded_classes[init_cls]
+		or title == "Picture-in-Picture"
+		or init_title == "Picture-in-Picture"
+		or title == "ClassProgram"
+	then
+		return false
+	end
+	for _, t in ipairs(win.tags or {}) do
+		if t == "background" or t == "popup" then
+			return false
+		end
+	end
+	local sz = win.size
+	if not sz then
+		return false
+	end
+	return sz.x > 0 and sz.y > 0 and sz.x <= 450 and sz.y <= 500
+end
+
+local function tag_if_popup(win)
+	if is_small_popup(win) then
+		hl.dispatch(hl.dsp.window.tag({
+			window = win,
+			tag = "popup",
+		}))
+	end
+end
+
+hl.on("window.open", function(win)
+	tag_if_popup(win)
+	sync_auth_state()
+end)
+hl.on("window.title", function()
+	sync_auth_state()
+end)
+hl.on("window.close", function(win)
+	sync_auth_state(win)
+end)
+hl.on("window.destroy", function(win)
+	sync_auth_state(win)
+end)
+for _, win in ipairs(hl.get_windows({ mapped = true, floating = true })) do
+	tag_if_popup(win)
+end
+sync_auth_state()
+
 hl.config({
 	general = {
 		gaps_in = 5,
@@ -157,11 +359,11 @@ hl.config({
 			vibrancy = 0.1923,
 			vibrancy_darkness = 0.9,
 			special = true,
-			popups = true,
+			popups = false,
 			input_methods = true,
 			input_methods_ignorealpha = 0.5,
 		},
-		inactive_opacity = 0.7,
+		inactive_opacity = 0.66,
 		fullscreen_opacity = 1.0,
 	},
 })

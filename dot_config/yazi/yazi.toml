@@ -23,79 +23,103 @@ play = [
 extract = [
 	{ run = 'ouch d -y %s', desc = "Extract here with ouch", for = "unix" }
 ]
+compress = [
+	{ run = '"$HOME/.config/yazi/scripts/ouch-compress.sh" %s', block = true, desc = "Compress with ouch", for = "unix" }
+]
 aff = [
     { run = 'env WINEPREFIX=/home/rad/.AffinityLinux DXVK_ASYNC=0 DXVK_CONFIG="d3d9.deferSurfaceCreation = True; d3d9.shaderModel = 1" /home/rad/.AffinityLinux/ElementalWarriorWine/bin/wine "/home/rad/.AffinityLinux/drive_c/Program Files/Affinity/Affinity/Affinity.exe" %s', block = true, desc = "Affinity Photo", for = "unix" }
 ]
 binopen = [
     { run = '"$0"', block = false, orphan = true},
 ]
+symlink = [
+    { run = 'for f in %s; do b=$(basename "$f"); t="./$b.link"; n=1; while [ -e "$t" ] || [ -L "$t" ]; do t="./$b.link.$n"; n=$((n+1)); done; ln -s "$(realpath -s "$f")" "$t"; done', desc = "Create symlink here", for = "unix" }
+]
+duplicate = [
+    { run = 'for f in %s; do b=$(basename "$f"); if [ ! -d "$f" ] && case "$b" in ?*.*) true;; *) false;; esac; then ext=".${b##*.}"; stem="${b%.*}"; else ext=""; stem="$b"; fi; t="./${stem}_copy${ext}"; n=1; while [ -e "$t" ] || [ -L "$t" ]; do t="./${stem}_copy${n}${ext}"; n=$((n+1)); done; cp -a -- "$f" "$t"; done', desc = "Duplicate here", for = "unix" }
+]
+uniconvert = [
+    { run = '"$HOME/.config/yazi/scripts/uniconvert.sh" %s', block = true, desc = "UniConvert (to format...)", for = "unix" }
+]
+sudonvim = [
+    { run = 'SUDO_EDITOR=nvim sudo -e %s', block = true, desc = "sudo nvim", for = "unix" }
+]
 
 [open]
-prepend_rules = [
-    { mime = "application/x-executable", use = "binopen" },
-    { mime = "application/x-pie-executable", use = "binopen" },
-    { mime = "application/pie-executable", use = "binopen" },
-    { mime = "application/x-sharedlib", use = "binopen" }, # some ELF libs behave like executables
-    { mime = "application/x-sh", use = ["edit","editnew","binopen"] },
-    { mime = "application/x-shellscript", use = ["edit","editnew","binopen"] },
-    { mime = "text/x-shellscript", use = ["edit","editnew","binopen"] },
-    { mime = "text/shellscript", use = ["edit","editnew","binopen"] },
-    { mime = "text/x-sh", use = ["edit","editnew","binopen"] },
+rules = [
+    { mime = "application/x-executable", use = ["binopen", "symlink", "duplicate", "compress", "uniconvert"] },
+    { mime = "application/x-pie-executable", use = ["binopen", "symlink", "duplicate", "compress", "uniconvert"] },
+    { mime = "application/pie-executable", use = ["binopen", "symlink", "duplicate", "compress", "uniconvert"] },
+    { mime = "application/x-sharedlib", use = ["binopen", "symlink", "duplicate", "compress", "uniconvert"] }, # some ELF libs behave like executables
+    { mime = "application/x-sh", use = ["edit","editnew","sudonvim","binopen","symlink","duplicate","compress", "uniconvert"] },
+    { mime = "application/x-shellscript", use = ["edit","editnew","sudonvim","binopen","symlink","duplicate","compress", "uniconvert"] },
+    { mime = "text/x-shellscript", use = ["edit","editnew","sudonvim","binopen","symlink","duplicate","compress", "uniconvert"] },
+    { mime = "text/shellscript", use = ["edit","editnew","sudonvim","binopen","symlink","duplicate","compress", "uniconvert"] },
+    { mime = "text/x-sh", use = ["edit","editnew","sudonvim","binopen","symlink","duplicate","compress", "uniconvert"] },
 
     # GENERIC TEXT
-    { mime = "text/*", use =["edit","editnew"] },
+    { mime = "text/*", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
 
     # Generic Image
-    { mime = "image/*", use = [ "image", "ddimg" ] },
+    { mime = "image/*", use = [ "image", "ddimg", "symlink", "duplicate", "compress", "uniconvert" ] },
 
     # COMMON CONFIG FORMATS
-    { url = "*.conf", use =["edit","editnew"] },
-    { url = "*.cfg", use =["edit","editnew"] },
-    { url = "*.ini", use =["edit","editnew"] },
-    { url = "*.toml", use =["edit","editnew"] },
-    { url = "*.yaml", use =["edit","editnew"] },
-    { url = "*.yml", use =["edit","editnew"] },
+    { url = "*.conf", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.cfg", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.ini", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.toml", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.yaml", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.yml", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
 
     # JSON & DATA
-    { url = "*.json", use =["edit","editnew"] },
-    { url = "*.csv", use =["edit","editnew"] },
-    { url = "*.tsv", use =["edit","editnew"] },
-    { url = "*.xml", use =["edit","editnew"] },
-    { url = "*.md", use =["edit","editnew"] },
-    { url = "*.txt", use =["edit","editnew"] },
+    { url = "*.json", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.csv", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.tsv", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.xml", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.md", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.txt", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
 
     # SOURCE CODE / SCRIPTS
-    { url = "*.py", use =["edit","editnew"] },
-    { url = "*.js", use =["edit","editnew"] },
-    { url = "*.ts", use =["edit","editnew"] },
-    { url = "*.c", use =["edit","editnew"] },
-    { url = "*.cpp", use =["edit","editnew"] },
-    { url = "*.h", use =["edit","editnew"] },
-    { url = "*.lua", use =["edit","editnew"] },
-    { url = "*.sh", use =["edit","editnew"] },
-    { url = "*.zsh", use =["edit","editnew"] },
-    { url = "*.bash", use =["edit","editnew"] },
-    { url = "*.rs", use =["edit","editnew"] },
-    { url = "*.go", use =["edit","editnew"] },
-    { url = "*.java", use =["edit","editnew"] },
-    { url = "*.php", use =["edit","editnew"] },
-    { url = "*.html", use =["edit","editnew"] },
-    { url = "*.css", use =["edit","editnew"] },
-    { url = "*.scss", use =["edit","editnew"] },
-    { url = "*.json5", use =["edit","editnew"] },
-    { url = "*.env", use =["edit","editnew"] },
+    { url = "*.py", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.js", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.ts", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.c", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.cpp", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.h", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.lua", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.sh", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.zsh", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.bash", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.rs", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.go", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.java", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.php", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.html", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.css", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.scss", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.json5", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
+    { url = "*.env", use = ["edit","editnew","sudonvim","symlink","duplicate","compress", "uniconvert"] },
 
     # PDF
-    { url = "*.pdf", use = "editpdf" },
-    { mime = "application/pdf", use = "editpdf" },
+    { url = "*.pdf", use = ["editpdf", "symlink", "duplicate", "compress", "uniconvert"] },
+    { mime = "application/pdf", use = ["editpdf", "symlink", "duplicate", "compress", "uniconvert"] },
 
     # VIDEO FILES → VLC
-    { mime = "video/*", use = [ "play"] },
-    { mime = "audio/*", use = [ "play"] },
-    
+    { mime = "video/*", use = [ "play", "symlink", "duplicate", "compress", "uniconvert" ] },
+    { mime = "audio/*", use = [ "play", "symlink", "duplicate", "compress", "uniconvert" ] },
+
     # Affinity
-    { url = "*.psd", use = "aff" },
-    { url = "*.af", use = "aff" },
+    { url = "*.psd", use = ["aff", "symlink", "duplicate", "compress", "uniconvert"] },
+    { url = "*.af", use = ["aff", "symlink", "duplicate", "compress", "uniconvert"] },
+
+    # Default Yazi rules (with custom openers included)
+    { mime = "folder/*", use = [ "edit", "open", "reveal", "symlink", "duplicate", "compress", "uniconvert" ] },
+    { mime = "application/{json,ndjson,javascript,wine-extension-ini}", use = [ "edit", "sudonvim", "reveal", "symlink", "duplicate", "compress", "uniconvert" ] },
+    { mime = "application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", use = [ "extract", "reveal", "symlink", "duplicate", "compress", "uniconvert" ] },
+    { mime = "inode/empty", use = [ "edit", "sudonvim", "reveal", "symlink", "duplicate", "compress", "uniconvert" ] },
+    { mime = "vfs/{absent,stale}", use = "download" },
+    { mime = "trash/**", use = [ "open", "trash" ] },
+    { url = "*", use = [ "open", "sudonvim", "reveal", "symlink", "duplicate", "compress", "uniconvert" ] },
 ]
 
 [plugin]
